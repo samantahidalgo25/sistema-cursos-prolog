@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Base de Conocimiento - Sistema de Cursos</title>
+    <script src="tau-prolog.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6C63FF;
+            --primary-light: #8A84FF;
+            --primary-dark: #524BC2;
+            --secondary: #FF6584;
+            --accent: #36D1DC;
+            --light: #F8F9FF;
+            --dark: #2D2B55;
+            --gray: #8C8AA7;
+            --success: #4CC9A7;
+            --warning: #FF9A3D;
+            --error: #FF5252;
+            --border-radius: 20px;
+            --card-radius: 16px;
+            --shadow: 0 10px 30px rgba(108, 99, 255, 0.12);
+            --shadow-hover: 0 15px 40px rgba(108, 99, 255, 0.2);
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #F8F9FF 0%, #F0F2FF 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(108, 99, 255, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(255, 101, 132, 0.05) 0%, transparent 20%);
+            z-index: -1;
+        }
+
+        .container {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 800px;
+            overflow: hidden;
+            transition: var(--transition);
+            border: 1px solid rgba(108, 99, 255, 0.1);
+        }
+
+        .container:hover {
+            box-shadow: var(--shadow-hover);
+        }
+
+        .header {
+            background: linear-gradient(90deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 30px 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            left: -20%;
+            width: 150px;
+            height: 150px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+        }
+
+        .header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.8rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .content {
+            padding: 40px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--light);
+            border-radius: var(--card-radius);
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.03);
+            border-left: 5px solid var(--primary);
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(108, 99, 255, 0.1);
+        }
+
+        .card h2 {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(108, 99, 255, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 500;
+            color: var(--dark);
+            font-size: 1.05rem;
+        }
+
+        .styled-select, .styled-input {
+            width: 100%;
+            padding: 16px 20px;
+            border: 2px solid #E6E8FF;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            background-color: white;
+            color: var(--dark);
+            transition: var(--transition);
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236C63FF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 20px center;
+            background-size: 16px;
+        }
+
+        .styled-select:focus, .styled-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.2);
+        }
+
+        .styled-option {
+            padding: 12px;
+            font-size: 1rem;
+        }
+
+        .button-group {
+            margin-top: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 18px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            box-shadow: 0 5px 15px rgba(108, 99, 255, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(108, 99, 255, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(90deg, var(--secondary) 0%, #FF8AA4 100%);
+            color: white;
+            box-shadow: 0 5px 15px rgba(255, 101, 132, 0.3);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 101, 132, 0.4);
+        }
+
+        .btn-secondary:active {
+            transform: translateY(0);
+        }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.7s ease;
+        }
+
+        .btn:hover::after {
+            left: 100%;
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: var(--transition);
+            opacity: 0;
+            transform: translateY(10px);
+            animation: fadeIn 0.5s forwards;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-positive {
+            background-color: rgba(76, 201, 167, 0.15);
+            color: #1A7D68;
+            border-left: 4px solid var(--success);
+        }
+
+        .result-negative {
+            background-color: rgba(255, 82, 82, 0.1);
+            color: var(--error);
+            border-left: 4px solid var(--error);
+        }
+
+        .result-icon {
+            font-size: 1.5rem;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 30px 0;
+            color: var(--gray);
+            font-weight: 500;
+        }
+
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(to right, transparent, #E6E8FF, transparent);
+        }
+
+        .divider span {
+            padding: 0 20px;
+        }
+
+        .footer {
+            padding: 25px 40px;
+            background-color: var(--light);
+            text-align: center;
+            color: var(--gray);
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(108, 99, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .footer a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(108, 99, 255, 0.4);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(108, 99, 255, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(108, 99, 255, 0);
+            }
+        }
+
+        .student-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .student-card {
+            background: white;
+            border: 2px solid #E6E8FF;
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .student-card:hover {
+            border-color: var(--primary-light);
+            transform: translateY(-3px);
+        }
+
+        .student-card.selected {
+            border-color: var(--primary);
+            background-color: rgba(108, 99, 255, 0.05);
+            color: var(--primary-dark);
+            font-weight: 600;
+        }
+
+        .info-badge {
+            display: inline-block;
+            background: rgba(108, 99, 255, 0.1);
+            color: var(--primary);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-graduation-cap"></i> Base de Conocimiento</h1>
+            <p>Sistema inteligente para consultar elegibilidad de estudiantes en cursos académicos</p>
+        </div>
+        
+        <div class="content">
+            <div class="card">
+                <h2>
+                    <div class="card-icon">
+                        <i class="fas fa-user-graduate"></i>
+                    </div>
+                    Seleccionar Estudiante
+                </h2>
+                <div class="form-group">
+                    <label>Elige uno de nuestros estudiantes:</label>
+                    <div class="student-list" id="student-list">
+                        <div class="student-card" data-value="sophia">Sophia</div>
+                        <div class="student-card selected" data-value="marcus">Marcus</div>
+                        <div class="student-card" data-value="isabella">Isabella</div>
+                        <div class="student-card" data-value="alexander">Alexander</div>
+                        <div class="student-card" data-value="olivia">Olivia</div>
+                        <div class="student-card" data-value="elijah">Elijah</div>
+                    </div>
+                    <input type="hidden" id="estudiante" value="marcus">
+                </div>
+                <div class="info-badge">
+                    <i class="fas fa-info-circle"></i> Los estudiantes tienen diferentes cursos aprobados
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>
+                    <div class="card-icon">
+                        <i class="fas fa-book-open"></i>
+                    </div>
+                    Seleccionar Curso
+                </h2>
+                <div class="form-group">
+                    <label>Curso que desea tomar:</label>
+                    <select id="sel_curso" class="styled-select">
+                        <option value="matematicas">Matemáticas Básicas</option>
+                        <option value="fisica">Física Intermedia</option>
+                        <option value="quimica">Química Avanzada</option>
+                        <option value="programacion">Programación</option>
+                    </select>
+                </div>
+                <div class="info-badge">
+                    <i class="fas fa-info-circle"></i> Algunos cursos requieren prerrequisitos
+                </div>
+            </div>
+        </div>
+        
+        <div class="button-group" style="padding: 0 40px;">
+            <button id="busca" class="btn btn-primary pulse" onclick="consulta()">
+                <i class="fas fa-search"></i> Consultar Elegibilidad del Curso
+            </button>
+            
+            <div id="respuesta" class="result"></div>
+        </div>
+        
+        <div class="divider">
+            <span>Consulta Avanzada</span>
+        </div>
+        
+        <div style="padding: 0 40px 40px;">
+            <div class="card">
+                <h2>
+                    <div class="card-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    Curso Avanzado de Programación
+                </h2>
+                <p>Verifica si el estudiante puede tomar el curso avanzado de programación, que requiere haber aprobado química.</p>
+                
+                <button id="btn_avanzado" class="btn btn-secondary" onclick="consulta_avanzado()">
+                    <i class="fas fa-cogs"></i> Consultar Curso Avanzado
+                </button>
+                
+                <div id="respuesta2" class="result"></div>
+            </div>
+            
+            <div class="footer">
+                <i class="fas fa-code"></i> Sistema basado en Tau Prolog 
+                <span style="margin: 0 5px;">•</span> 
+                <i class="fas fa-brain"></i> Base de Conocimiento en Prolog
+            </div>
+        </div>
+    </div>
+
+    <script id="cursos.pl" type="text/prolog">
+        % Requerimientos de aprobación de cursos
+        aprobado(sophia, matematicas).
+        aprobado(marcus, fisica).
+        aprobado(isabella, matematicas).
+        aprobado(alexander, programacion).
+        aprobado(olivia, quimica).
+        aprobado(elijah, fisica).
+
+        % Un estudiante puede tomar un curso si tiene aprobado el curso anterior
+        curso_avanzado(X, fisica):- aprobado(X, matematicas).
+        curso_avanzado(X, quimica):- aprobado(X, fisica).
+        curso_avanzado(X, programacion):- aprobado(X, quimica).
+
+        % Curso básico disponible para todos los estudiantes
+        curso_basico(X, matematicas):- true.
+        curso_basico(X, fisica):- true.
+        curso_basico(X, quimica):- true.
+        curso_basico(X, programacion):- true.
+    </script>
+
+    <script>
+        // Inicializar la selección de estudiantes
+        document.querySelectorAll('.student-card').forEach(card => {
+            card.addEventListener('click', function() {
+                document.querySelectorAll('.student-card').forEach(c => c.classList.remove('selected'));
+                this.classList.add('selected');
+                document.getElementById('estudiante').value = this.getAttribute('data-value');
+            });
+        });
+
+        function buscar(pregunta, p) {
+            var session = pl.create();
+            var parser = session.consult("cursos.pl");
+            var respuesta = false;
+            
+            if (parser == true) {
+                session.query(pregunta);
+                var callback = function(answer) { 
+                    let r = pl.format_answer(answer);
+                    console.log("Respuesta del sistema: " + r);
+                    if (r.substring(0,4) == 'true') {
+                        respuesta = true;
+                    } else {
+                        respuesta = false;
+                    }
+                };
+                session.answer(callback);
+            } else {
+                console.log("Error en el analizador: " + parser);
+                respuesta = false;
+            }
+            return respuesta;
+        }
+        
+        function consulta() {
+            let puede_tomar = document.getElementById("sel_curso").value;
+            var p = document.getElementById("estudiante").value;
+            
+            if (p.length > 0) {
+                let pregunta = "";
+                let nombreEstudiante = document.querySelector('.student-card.selected').textContent;
+                
+                // Determinar la pregunta Prolog basada en el curso seleccionado
+                if (puede_tomar == 'matematicas') {
+                    pregunta = "curso_basico(" + p + ", matematicas)";
+                } else if (puede_tomar == 'fisica') {
+                    pregunta = "curso_avanzado(" + p + ", fisica)";
+                } else if (puede_tomar == 'quimica') {
+                    pregunta = "curso_avanzado(" + p + ", quimica)";
+                } else if (puede_tomar == 'programacion') {
+                    pregunta = "curso_avanzado(" + p + ", programacion)";
+                }
+                
+                pregunta += '.';
+                console.log("Consulta Prolog: " + pregunta);
+                
+                let r = buscar(pregunta, p);
+                const respuestaElement = document.getElementById("respuesta");
+                
+                // Nombre del curso para mostrar
+                let nombreCurso = document.querySelector(`#sel_curso option[value='${puede_tomar}']`).textContent;
+                
+                if (r) {
+                    respuestaElement.innerHTML = `<div class="result-icon"><i class="fas fa-check-circle"></i></div>
+                        <div><strong>${nombreEstudiante} puede tomar</strong><br>${nombreCurso}</div>`;
+                    respuestaElement.className = "result result-positive";
+                } else {
+                    respuestaElement.innerHTML = `<div class="result-icon"><i class="fas fa-times-circle"></i></div>
+                        <div><strong>${nombreEstudiante} no puede tomar</strong><br>${nombreCurso}</div>`;
+                    respuestaElement.className = "result result-negative";
+                }
+            } else {
+                document.getElementById("respuesta").innerHTML = "Debe seleccionar un estudiante";
+            }
+        }
+        
+        function consulta_avanzado() {
+            var p = document.getElementById("estudiante").value;
+            
+            if (p.length > 0) {
+                let pregunta = "curso_avanzado(" + p + ", programacion).";
+                console.log("Consulta avanzada Prolog: " + pregunta);
+                
+                let r = buscar(pregunta, p);
+                const respuestaElement = document.getElementById("respuesta2");
+                let nombreEstudiante = document.querySelector('.student-card.selected').textContent;
+                
+                if (r) {
+                    respuestaElement.innerHTML = `<div class="result-icon"><i class="fas fa-check-circle"></i></div>
+                        <div><strong>${nombreEstudiante} puede tomar</strong><br>el curso avanzado de Programación</div>`;
+                    respuestaElement.className = "result result-positive";
+                } else {
+                    respuestaElement.innerHTML = `<div class="result-icon"><i class="fas fa-times-circle"></i></div>
+                        <div><strong>${nombreEstudiante} no puede tomar</strong><br>el curso avanzado de Programación</div>`;
+                    respuestaElement.className = "result result-negative";
+                }
+            } else {
+                document.getElementById("respuesta2").innerHTML = "Debe seleccionar un estudiante";
+            }
+        }
+    </script>
+</body>
+</html>
